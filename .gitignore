@@ -155,3 +155,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Scalework ships the hand-written static files in the top-level dist folder.
+!/dist/
+.openai/
+.DS_Store
+Thumbs.db

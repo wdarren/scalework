@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><title>Backing QA</title><pre id="results">Web Audio</pre>
+<script type=module>
+import {AudioEngine,Clock,Transport} from '../dist/sound.js'
+import {mk} from '../dist/music.js'
+import {loadSamples} from '../dist/backing.js'
+const out=document.querySelector('pre');
+const log=x=>out.textContent+='\n'+x
+async function test(){
+const bytes=await loadSamples();
+for(let sr of [44100,48000])for(let style of ['pad','groove','change','off']){
+ let cfg={mode:'cs',pair:[mk(9,'m7'),mk(9,'Dorian')],back:'auto',style:style==='change'?'pad':style,count:0,div:2,bpm:80,loop:false,gap:1,pattern:'up',metro:false};
+ const e=new AudioEngine(cfg,()=>{}),tr=new Transport(cfg,'jam');
+ const ctx=e.ctx=new OfflineAudioContext(2,Math.round(17*sr),sr);
+ const out=ctx.createGain();out.gain.value=55/85;out.connect(ctx.destination);
+ e.samples=bytes;e.buses=[null,out,null];e.installSamples();
+ const start=.05,clock=new Clock(start,80);
+ let original,common,restarts=0;
+ for(let i=0;i<336;i++){
+  if(i===24){cfg.pair[1]=mk(9,'Phrygian');tr.update()}
+  if(i===96){cfg.pair[0]=mk(2,'7');tr.update()}
+  if(i===144){cfg.bpm=120;clock.change(clock.next,120);if(style==='change')cfg.style='groove'}
+  if(i===240){cfg.pair[0]=mk(0,'maj7');if(style==='change')cfg.style='pad';tr.update()}
+  if(i===288){cfg.bpm=200;clock.change(clock.next,200)}
+  for(const event of tr.step()){
+   if(event.type==='note')throw Error('unexpected lead');
+   e.schedule(event,clock.next)
+  }
+  if(i===0){original=e.ensemble.active.get(45);common=e.ensemble.active.get(60)}
+  if(i<96&&original!==e.ensemble.active.get(45))restarts++;
+  if(i===96&&common!==e.ensemble.active.get(60))throw Error('common note restarted');
+  clock.advance()
+ }
+ const end=clock.next;e.ensemble.stop(end);
+ const render=await ctx.startRendering();
+ let min=1,peak=0,maxDelta=0,sum=0;
+ for(let k=0;k<2;k++){
+  const a=render.getChannelData(k);
+  for(let i=1;i<a.length;i++){
+   peak=Math.max(peak,Math.abs(a[i]));sum+=a[i]*a[i];maxDelta=Math.max(maxDelta,Math.abs(a[i]-a[i-1]))
+  }
+  for(let i=sr*.5;i<(end-.09)*sr;i+=sr*.05){
+   let rms=0;for(let j=0;j<sr*.05;j++)rms+=a[i+j]**2;
+   min=Math.min(min,Math.sqrt(rms/(sr*.05)))
+  }
+ }
+ const pass=style==='off'?peak===0:min>.003&&peak<.98&&!restarts&&maxDelta<.36;
+ log([sr,style,'RMS',Math.sqrt(sum/(2*sr*end)).toFixed(4),'min50ms',min.toFixed(4),'peak',peak.toFixed(4),'max step',maxDelta.toFixed(4),'restarts',restarts,pass?'PASS':'FAIL'].join(' '))
+}
+log('Done')
+}
+test().catch(e=>log(e.message+' '+e.stack))
+</script>

@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>Offline timing check</title><pre id="report">Rendering audio…</pre>
+<script type=module>
+import {AudioEngine,Transport,Clock} from '../dist/sound.js'
+import {mk} from '../dist/music.js'
+const report=document.querySelector('#report')
+const sr=24000
+for(let bpm of [60,120,240])for(let div of [1,2,3,4]){
+ const cfg={pair:[mk(9,'Dorian'),mk(9,'m7')],mode:'sc',pattern:'up',count:0,div,bpm,metro:false,loop:false,gap:1,back:'off',sound:'guitar'}
+ const engine=new AudioEngine(cfg,()=>{}),tr=new Transport(cfg,'a'),clock=new Clock(.05,bpm),d=60/bpm/div
+ const ctx=engine.ctx=new OfflineAudioContext(1,Math.ceil(sr*(.2+8*d)),sr)
+ engine.buses=[ctx.destination]
+ for(let k=0;k<8*12/div;k++){for(let e of tr.step())engine.schedule(e,clock.next);clock.advance()}
+ const rendered=(await ctx.startRendering()).getChannelData(0)
+ let onsets=[],prev=0
+ for(let j=0;j<rendered.length-48;j+=48){
+  let max=0;for(let k=j;k<j+48;k++)max=Math.max(max,Math.abs(rendered[k]))
+  if(max>.045&&prev<=.045&&(!onsets.length||j/sr-onsets.at(-1)>d*.6))onsets.push(j/sr)
+  prev=max
+ }
+ const errors=onsets.slice(1).map((t,i)=>Math.abs(t-onsets[i]-d))
+ report.textContent+='\n'+bpm+' BPM × '+div+'   '+onsets.length+' notes   Max error '+(Math.max(...errors)*1000).toFixed(2)+' ms   '+(onsets.length===8&&Math.max(...errors)<.004?'PASS':'FAIL')
+}
+report.textContent+='\nDone'
+</script>

@@ -1,0 +1,10 @@
+{
+  "name": "scalework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Compare guitar scales, hear mode changes and practice over a chord.",
+  "scripts": {
+    "test": "node test/release.mjs && node test/regression.mjs && node test/groove.mjs"
+  }
+}

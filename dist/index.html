@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1119">
+<meta name="description" content="Scalework 吉他音階練習工具。比較音階、調式與和弦，在指板上找出共同音與差異音，搭配伴奏練習。">
+<title>Scalework v1.0.0 · 吉他音階練習</title>
+<link rel="stylesheet" href="scale.css">
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 36 36"><path d="M3 16v5m6-11v17M15 4v19m6-11v20m6-24v17m6-10v6" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>Scale<span>work</span><small>v1.0.0</small></div>
+<div id="global" class="row"></div>
+</nav></header>
+<main>
+<section id="chooser">
+<div id="top" class="row"></div>
+<div id="pair"></div>
+<details id="compare" class="panel" open><summary id="caption"></summary><div id="table"></div></details>
+</section>
+<section id="board" class="panel">
+<div id="tools" class="row wrap"></div>
+<div id="extra" class="row wrap" hidden></div>
+<div id="neck"></div>
+<div id="filters" class="row wrap"></div>
+<div id="notice" role="status"></div>
+</section>
+<section id="player" class="panel"></section>
+</main>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>
