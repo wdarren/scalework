@@ -66,3 +66,4 @@ Audio is generated in the browser. Settings stay in local storage. Existing Scal
 ## License
 
 [MIT](LICENSE) · Copyright © 2026 Darren Wang
+<!-- Cloudflare deployment check after reconnecting GitHub. -->
